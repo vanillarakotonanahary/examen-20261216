@@ -55,39 +55,181 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 
 | Table | Rôle | Colonnes principales |
 |---|---|---|
-| | | |
-| | | |
-| | | |
-
+|tracteur | Enregistrer les tracteurs de la coopérative.|id_tracteur (PK), nom_tracteur, recette_minimum |
+|chauffeur |Enregistrer les chauffeurs. |id_chauffeur (PK), nom_chauffeur|
+|parcelle |Enregistrer les parcelles des clients et leur surface. |id_parcelle (PK), nom_parcelle, surface_hectares |
+|intervention | Enregistrer les travaux effectués sur les parcelles.| id_intervention (PK), id_tracteur (FK), id_chauffeur (FK), id_parcelle (FK), date_heure_debut, date_heure_fin, recette, gasoil|
+|panne | Enregistrer les périodes d'indisponibilité des tracteurs.|id_panne (PK), id_tracteur (FK), date_debut, date_fin, description|
+|parametre_salaire |Conserver les pourcentages de calcul du salaire et leur date d'effet. | id_parametre (PK), taux_bas, taux_haut, date_effet|
+|salaire_journalier| Conserver les salaires calculés afin de garder leur historique.|id_salaire (PK), id_chauffeur (FK), id_tracteur (FK), date_jour, recette_journaliere, recette_minimum, taux_applique, montant_salaire |
 ### 3.2 Schéma (MCD ou MLD)
 
 Coller ici le schéma (image ou texte) :
 
-```text
+```
+TRACTEUR (
+    id_tracteur PK,
+    nom_tracteur,
+    recette_minimum
+)
+
+CHAUFFEUR (
+    id_chauffeur PK,
+    nom_chauffeur
+)
+
+PARCELLE (
+    id_parcelle PK,
+    nom_parcelle,
+    surface_hectares
+)
+
+INTERVENTION (
+    id_intervention PK,
+    id_tracteur FK,
+    id_chauffeur FK,
+    id_parcelle FK,
+    date_heure_debut,
+    date_heure_fin,
+    recette,
+    gasoil
+)
+
+PANNE (
+    id_panne PK,
+    id_tracteur FK,
+    date_debut,
+    date_fin,
+    description
+)
+
+PARAMETRE_SALAIRE (
+    id_parametre PK,
+    taux_bas,
+    taux_haut,
+    date_effet
+)
+
+SALAIRE_JOURNALIER (
+    id_salaire PK,
+    id_chauffeur FK,
+    id_tracteur FK,
+    date_jour,
+    recette_journaliere,
+    recette_minimum,
+    taux_applique,
+    montant_salaire
+)
 
 ```
 
 ### 3.3 Choix de conception à justifier
 
 - Où est enregistré le couple chauffeur et tracteur pour une journée ?
-  Réponse :
+  Réponse : dans la table intervention
 - Comment est modélisée la panne (période avec date de début et date de fin) ?
-  Réponse :
+  Réponse : Les pannes sont enregistrées dans la table panne, avec une date de début et une date de fin. Chaque panne est associée à un tracteur grâce à la clé étrangère id_tracteur. Un tracteur est considéré comme indisponible pendant toute cette période.
 - Où est stocké le montant de recette minimum par tracteur ?
-  Réponse :
+  Réponse : dans la table tracteur
 - Où sont stockés les pourcentages de salaire (6 % et 20 %) ?
-  Réponse :
+  Réponse : dans parametre_salaire
 
 ### 3.4 Script de création et données de test
 
 Fichiers du dépôt : `sql/` (indiquer les noms)
 
 ```sql
--- Coller ici les instructions principales (CREATE TABLE)
+CREATE TABLE tracteur (
+    id_tracteur INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_tracteur TEXT NOT NULL,
+    recette_minimum REAL NOT NULL
+);
+
+CREATE TABLE chauffeur (
+    id_chauffeur INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_chauffeur TEXT NOT NULL
+);
+
+CREATE TABLE parcelle (
+    id_parcelle INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom_parcelle TEXT NOT NULL,
+    surface_hectares REAL NOT NULL
+);
+
+CREATE TABLE intervention (
+    id_intervention INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_tracteur INTEGER NOT NULL,
+    id_chauffeur INTEGER NOT NULL,
+    id_parcelle INTEGER NOT NULL,
+    date_heure_debut TEXT NOT NULL,
+    date_heure_fin TEXT NOT NULL,
+    recette REAL NOT NULL,
+    gasoil REAL NOT NULL,
+
+    FOREIGN KEY (id_tracteur)
+        REFERENCES tracteur(id_tracteur),
+
+    FOREIGN KEY (id_chauffeur)
+        REFERENCES chauffeur(id_chauffeur),
+
+    FOREIGN KEY (id_parcelle)
+        REFERENCES parcelle(id_parcelle),
+
+    CHECK (date_heure_fin > date_heure_debut)
+);
+
+CREATE TABLE panne (
+    id_panne INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_tracteur INTEGER NOT NULL,
+    date_debut TEXT NOT NULL,
+    date_fin TEXT NOT NULL,
+    description TEXT,
+
+    FOREIGN KEY (id_tracteur)
+        REFERENCES tracteur(id_tracteur),
+
+    CHECK (date_fin >= date_debut)
+);
+
+CREATE TABLE parametre_salaire (
+    id_parametre INTEGER PRIMARY KEY AUTOINCREMENT,
+    taux_bas REAL NOT NULL,
+    taux_haut REAL NOT NULL,
+    date_effet TEXT NOT NULL
+);
+
+CREATE TABLE salaire_journalier (
+    id_salaire INTEGER PRIMARY KEY AUTOINCREMENT,
+    id_chauffeur INTEGER NOT NULL,
+    id_tracteur INTEGER NOT NULL,
+    date_jour TEXT NOT NULL,
+    recette_journaliere REAL NOT NULL,
+    recette_minimum REAL NOT NULL,
+    taux_applique REAL NOT NULL,
+    montant_salaire REAL NOT NULL,
+
+    FOREIGN KEY (id_chauffeur)
+        REFERENCES chauffeur(id_chauffeur),
+
+    FOREIGN KEY (id_tracteur)
+        REFERENCES tracteur(id_tracteur)
+);
 ```
 
 Jeu de données : nombre de tracteurs, de chauffeurs, d'interventions, de jours couverts.
+Nombre de tracteurs : 3
 
+Nombre de chauffeurs : 3
+
+Nombre de parcelles : 5
+
+Nombre d'interventions : 12
+
+Nombre de jours couverts : 3 jours (15, 16 et 17 décembre 2026)
+
+Nombre de périodes de panne initiales : 1
+
+Pourcentages de salaire initiaux : 6 % et 20 %
 ---
 
 ## 4. Étape 2 – Requêtes SQL : activité et bénéfices
