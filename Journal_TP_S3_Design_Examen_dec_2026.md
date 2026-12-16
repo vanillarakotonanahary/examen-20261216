@@ -32,10 +32,10 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | Étape | Responsable (E1, E2 ou les deux) | Début | Fin | Terminée (oui, non, partielle) |
 |---|---|---|---|---|
 | 1. Conception et base de données |E2 | 9:00 |9:30 | oui|
-| 2. Requêtes SQL : activité et bénéfices | E1| 9:35 | | |
+| 2. Requêtes SQL : activité et bénéfices | E1| 9:35 | 11:30 | oui|
 | 3. Pannes et disponibilité | E2 | 9:35 | 10:30 | oui |
 | 4. Salaire et pourcentages modifiables |E2 | 11:00 | 11:58 |oui |
-| 5. Application web (3 pages) | | | | |
+| 5. Application web (3 pages) | E1,E2 | 10:00 | 12:00| oui |
 | Bonus : interventions les plus rentables |E2 | 14:40|15:13 |oui |
 | Bonus : taux de pannes mensuel | | | | |
 
@@ -43,8 +43,8 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 
 | Heure | Auteur | Message du commit | Étape concernée |
 |---|---|---|---|
-| | | | |
-| | | | |
+| 09:38 | E1 | E2-creation-base | etape 1|
+| 11:21 | E1,E2 | gestion de pannes | etape 2|
 | | | | |
 
 ---
@@ -237,41 +237,84 @@ Pourcentages de salaire initiaux : 6 % et 20 %
 ### Demande 1 – Liste par jour des tracteurs et du chauffeur (hectares, recette, gasoil)
 
 ```sql
+SELECT t.nom_tracteur, c.nom_chauffeur, SUM(p.surface_hectares) AS total_hectares, SUM(i.recette) AS recette_totale, SUM(i.gasoil) AS gasoil_total FROM intervention i
+                JOIN tracteur t ON i.id_tracteur = t.id_tracteur
+                JOIN chauffeur c ON i.id_chauffeur = c.id_chauffeur
+                JOIN parcelle p ON i.id_parcelle = p.id_parcelle
 
+                WHERE DATE(i.date_heure_debut) = :date
+
+                GROUP BY t.id_tracteur, c.id_chauffeur
 ```
 
 Résultat obtenu (copie du tableau ou capture) :
 
 ```text
+Tracteur 	Chauffeur 	Total hectares 	Recette totale 	Gasoil total
+Tracteur T1 	Jean 	5.5 ha 	150000 Ar 	33000 Ar
+Tracteur T2 	Paul 	6 ha 	140000 Ar 	31000 Ar
+Tracteur T3 	Marie 	2 ha 	95000 Ar 	22000 Ar
 
 ```
 
-Difficultés rencontrées :
+Difficultés rencontrées : les colonnes a utiliser dans le GROUP BY
 
 ### Demande 2 – Total du bénéfice par tracteur
 
 ```sql
-
+SELECT t.nom_tracteur, SUM(i.recette) AS recette_totale, SUM(i.gasoil) AS gasoil_total, SUM(i.recette) - SUM(i.gasoil) AS benefice
+            FROM intervention i
+            JOIN tracteur t ON i.id_tracteur = t.id_tracteur
+            GROUP BY t.id_tracteur, t.nom_tracteur
 ```
 
 Résultat obtenu :
 
 ```text
-
+Tracteur 	Recette totale 	Gasoil total 	Benefice
+Tracteur T1 	420000 Ar 	92000 Ar 	328000 Ar
+Tracteur T2 	425000 Ar 	95000 Ar 	330000 Ar
+Tracteur T3 	305000 Ar 	77000 Ar 	228000 Ar
 ```
 
 Vérification manuelle d'au moins un total (calcul à la main) :
 
+Tracteur T1 :
+15-12 : recette = 80 000 Ar, gasoil = 18 000 Ar
+15-12 : recette = 70 000 Ar, gasoil = 15 000 Ar
+16-12 : recette = 90 000 Ar, gasoil = 20 000 Ar
+16-12 : recette = 60 000 Ar, gasoil = 13 000 Ar
+17-12 : recette = 120 000 Ar, gasoil = 26 000 Ar
+
+recette totale :
+
+80 000 + 70 000 + 90 000 + 60 000 + 120 000 = 420 000 Ar
+
+gasoil total :
+
+18 000 + 15 000 + 20 000 + 13 000 + 26 000 = 92 000 Ar
+
+benefice :
+
+420 000 - 92 000 = 328 000 Ar
+
 ### Demande 3 – Total du bénéfice par jour
 
 ```sql
-
+SELECT DATE(date_heure_debut) AS jour, SUM(recette) AS recette_totale, SUM(gasoil) AS gasoil_total, SUM(recette) - SUM(gasoil) AS benefice
+            FROM intervention
+            GROUP BY DATE(date_heure_debut)
+            ORDER BY jour
 ```
 
 Résultat obtenu :
 
 ```text
-
+Jour 	Recette totale 	Gasoil total 	Bénéfice
+2026-12-15 	385000 Ar 	86000 Ar 	299000 Ar
+2026-12-16 	395000 Ar 	89000 Ar 	306000 Ar
+2026-12-17 	270000 Ar 	59000 Ar 	211000 Ar
+2026-12-18 	100000 Ar 	30000 Ar 	70000 Ar
 ```
 
 ---
@@ -368,19 +411,19 @@ Test réalisé (avant et après modification) :
 
 | Élément | Fichier ou dossier |
 |---|---|
-| Fichier de routes | |
-| Contrôleurs | |
-| Modèles ou accès base de données | |
-| Vues | |
-| Configuration de la base | |
+| Fichier de routes | app/config/routes.php|
+| Contrôleurs | app/Controllers |
+| Modèles ou accès base de données | app/Models |
+| Vues | app/views |
+| Configuration de la base | database |
 
 ### 7.2 Pages réalisées
 
 | Page | Route | Contrôleur et méthode | Réalisée (oui, non, partielle) | Responsable |
 |---|---|---|---|---|
-| Saisie d'une intervention | | | | |
-| Liste par jour avec filtre sur la date | | | | |
-| Salaire journalier et modification des pourcentages | | | | |
+| interventionForm.php | /form | InterventionController.php | oui | E1 |
+| affichageIntervention.phpe | /intervention | InterventionController.php | oui | E1|
+| salaires.php | /salaires | SalaireController.php | oui | E2 |
 
 ### 7.3 Captures d'écran
 
@@ -440,8 +483,9 @@ Lister **chaque** prompt utilisé (assistant IA, moteur de recherche, forum), sa
 | N° | Heure | Étudiant | Outil | Prompt envoyé (copie intégrale) | Utilisation de la réponse (reprise telle quelle, adaptée, rejetée) |
 |---|---|---|---|---|---|
 | 1 | 9:32 | E2|ChatGPT | comment voir les bases insere dans SQLite | adaptee |
-| 2 | 11:50 | crees la formulaire de salaires(views salaires.php) |E2 |ChatGPT |reprise telle quelle |
-| 3 | 14:50| E2 |ChatGPT | comment utiliser la fonction date dans une requete SQLite | adaptee|
+| 2 | 11:50 | E2  |ChatGPT | crees la formulaire de salaires(views salaires.php) |reprise telle quelle |
+| 3 | 9:35| E1 | ChatGPT|cree le formulaire pour inserer une nouvelle intervention | adaptee |
+| 3 | 10:00| E1 | ChatGPT|comment faire une redirection apres un bouton submit d'un form dans mon routes.php | reprise telle quelle |
 
 ### Exemple de réponse de l'IA corrigée ou rejetée
 
@@ -461,12 +505,13 @@ Décrire un cas où la réponse proposée était fausse ou inadaptée, et la cor
 
 ### Apprentissages principaux (3 lignes maximum par étudiant)
 
-- Étudiant 1 :
+- Étudiant 1 : comprehension du fonctionnement des controller, models et routes, requetes avec une base SQLite
 - Étudiant 2 : maitrise mvc
 
 ### Déclaration
 
 Nous déclarons que chaque membre du binôme peut expliquer l'ensemble du code et des requêtes rendus.
 
-Signatures (noms) : 
-
+Signatures (noms) :
+- ANDRIANKIRIJA Zo Noariantsoa
+- RAKOTONANAHARY Herinirina Vanilla
