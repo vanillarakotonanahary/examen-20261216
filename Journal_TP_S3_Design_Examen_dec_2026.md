@@ -419,8 +419,8 @@ Lister **chaque** prompt utilisé (assistant IA, moteur de recherche, forum), sa
 
 | N° | Heure | Étudiant | Outil | Prompt envoyé (copie intégrale) | Utilisation de la réponse (reprise telle quelle, adaptée, rejetée) |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
+| 1 | 9:32 | E2|ChatGPT | comment voir les bases insere dans SQLite | adaptee |
+| 2 | 11:50 | crees la formulaire de salaires(views salaires.php) |E2 |ChatGPT |reprise telle quelle |
 | 3 | | | | | |
 
 ### Exemple de réponse de l'IA corrigée ou rejetée

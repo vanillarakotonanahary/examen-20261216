@@ -49,8 +49,8 @@
             <input type="datetime-local" name="date_heure_debut" required>
         </p>
 
-        <p>Date et heure de début :
-            <input type="datetime-local" name="date_heure_debut" required>
+        <p>Date et heure de fin :
+            <input type="datetime-local" name="date_heure_fin" required>
         </p>
 
         <p>Recette (Ar) :

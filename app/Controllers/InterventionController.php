@@ -59,6 +59,6 @@ class InterventionController
             $gasoil
         );
 
-        \Flight::redirect('/pannes');
+        \Flight::redirect('/intervention');
     }
 }
