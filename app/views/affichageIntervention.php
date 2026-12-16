@@ -54,6 +54,38 @@
         <?php endforeach; ?>
     </table>
 
+    <h3>Interventions les plus rentables par jour</h3>
+
+    <table border="1" cellpadding="10" cellspacing="0">
+    <thead>         
+        <tr>             
+            <th>Date</th>             
+            <th>Parcelle</th>             
+            <th>Chauffeur</th>             
+            <th>Tracteur</th>             
+            <th>Recette</th>             
+            <th>Gasoil</th>             
+            <th>Bénéfice</th>         
+        </tr>     
+    </thead>
+
+    <tbody>
+        <?php foreach ($rentabilite as $intervention): ?>
+            <tr>
+                <td><?= htmlspecialchars($intervention['date_jour']) ?></td>
+                <td><?= htmlspecialchars($intervention['nom_parcelle']) ?></td>
+                <td><?= htmlspecialchars($intervention['nom_chauffeur']) ?></td>
+                <td><?= htmlspecialchars($intervention['nom_tracteur']) ?></td>
+                <td><?= number_format($intervention['recette'], 0, ',', ' ') ?> Ar</td>
+                <td><?= number_format($intervention['gasoil'], 0, ',', ' ') ?> Ar</td>
+                <td><?= number_format($intervention['benefice'], 0, ',', ' ') ?> Ar</td>
+            </tr>
+        <?php endforeach; ?>
+    </tbody>
+
+</table>
+
+
     <form action="/form" method='GET'>
         <input type="submit" value="Ajouter">
     </form>

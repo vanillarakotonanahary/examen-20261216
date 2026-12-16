@@ -8,8 +8,6 @@ Flight::route('GET /', function() {
 });
 
 $panneController = new PanneController();
-$salaireController = new SalaireController();
-
 Flight::route('GET /pannes', [$panneController, 'index']);
 Flight::route('POST /pannes', [$panneController, 'store']);
 
@@ -19,8 +17,10 @@ Flight::route('GET /intervention', [InterventionController::class, 'getAllInterv
 $interventionController = new InterventionController();
 Flight::route('POST /intervention/ajouter', [$interventionController, 'insertIntervention']);
 
+$salaireController = new SalaireController();
 Flight::route('GET /salaires', [$salaireController, 'index']);
 Flight::route('POST /salaires/modifier', [$salaireController, 'modifier']);
 
 Flight::route('GET /benefices', [$interventionController, 'afficherBenefices']);
 Flight::route('GET /benefices/jour', [$interventionController, 'afficherBeneficesParJour']);
+Flight::route('GET /rentabilite', [$interventionController, 'afficherInterventionRentableParJour']);

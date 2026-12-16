@@ -80,4 +80,31 @@ class Intervention
 
         return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function interventionRentableParJour(): array
+    {
+        $sql = "SELECT
+                    DATE(i.date_heure_debut) AS date_jour,
+                    p.nom_parcelle,
+                    t.nom_tracteur,
+                    c.nom_chauffeur,
+                    i.recette,
+                    i.gasoil,
+                    (i.recette - i.gasoil) AS benefice
+                FROM intervention i
+                JOIN parcelle p ON i.id_parcelle = p.id_parcelle
+                JOIN tracteur t ON i.id_tracteur = t.id_tracteur
+                JOIN chauffeur c ON i.id_chauffeur = c.id_chauffeur
+                WHERE (DATE(i.date_heure_debut), (i.recette - i.gasoil)) IN (
+                    SELECT
+                        DATE(date_heure_debut),
+                        MAX(recette - gasoil)
+                    FROM intervention
+                    GROUP BY DATE(date_heure_debut)
+                )
+                ORDER BY date_jour";
+    
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
+

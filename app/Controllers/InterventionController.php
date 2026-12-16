@@ -13,19 +13,23 @@ class InterventionController
     public function getAllIntervention()
     {
         $model = new Intervention(Flight::db());
-
+    
         $date = Flight::request()->query->date;
-
-        $interventions = [];
-
+    
         if ($date) {
             $interventions = $model->findByDate($date);
-        }
-        else{
+        } else {
             $interventions = $model->findAll();
         }
-
-        Flight::render('affichageIntervention', ['interventions' => $interventions,'date' => $date]);
+    
+        // Récupérer les interventions les plus rentables
+        $rentabilite = $model->interventionRentableParJour();
+    
+        Flight::render('affichageIntervention', [
+            'interventions' => $interventions,
+            'rentabilite' => $rentabilite,
+            'date' => $date
+        ]);
     }
 
     public function form()
@@ -81,6 +85,21 @@ class InterventionController
 
         Flight::render('beneficeJour', [
             'benefices' => $benefices
+        ]);
+    }
+
+    public function afficherIntervention()
+    {
+        $model = new Intervention(Flight::db());
+    
+        $interventions = $model->findByDate($_GET['date'] ?? null);
+    
+        $rentabilite = $model->interventionRentableParJour();
+    
+        Flight::render('affichageIntervention', [
+            'interventions' => $interventions,
+            'rentabilite' => $rentabilite,
+            'date' => $_GET['date'] ?? ''
         ]);
     }
 }

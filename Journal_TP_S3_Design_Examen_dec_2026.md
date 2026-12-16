@@ -36,7 +36,7 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | 3. Pannes et disponibilité | E2 | 9:35 | 10:30 | oui |
 | 4. Salaire et pourcentages modifiables |E2 | 11:00 | 11:58 |oui |
 | 5. Application web (3 pages) | | | | |
-| Bonus : interventions les plus rentables | | | | |
+| Bonus : interventions les plus rentables |E2 | 14:40|15:13 |oui |
 | Bonus : taux de pannes mensuel | | | | |
 
 ### Commits principaux
@@ -402,6 +402,26 @@ Ajouter les images dans le dossier `captures/` du dépôt et les référencer :
 ### Interventions les plus rentables par jour
 
 ```sql
+  $sql = "SELECT
+                    DATE(i.date_heure_debut) AS date_jour,
+                    p.nom_parcelle,
+                    t.nom_tracteur,
+                    c.nom_chauffeur,
+                    i.recette,
+                    i.gasoil,
+                    (i.recette - i.gasoil) AS benefice
+                FROM intervention i
+                JOIN parcelle p ON i.id_parcelle = p.id_parcelle
+                JOIN tracteur t ON i.id_tracteur = t.id_tracteur
+                JOIN chauffeur c ON i.id_chauffeur = c.id_chauffeur
+                WHERE (DATE(i.date_heure_debut), (i.recette - i.gasoil)) IN (
+                    SELECT
+                        DATE(date_heure_debut),
+                        MAX(recette - gasoil)
+                    FROM intervention
+                    GROUP BY DATE(date_heure_debut)
+                )
+                ORDER BY date_jour";
 
 ```
 
@@ -421,7 +441,7 @@ Lister **chaque** prompt utilisé (assistant IA, moteur de recherche, forum), sa
 |---|---|---|---|---|---|
 | 1 | 9:32 | E2|ChatGPT | comment voir les bases insere dans SQLite | adaptee |
 | 2 | 11:50 | crees la formulaire de salaires(views salaires.php) |E2 |ChatGPT |reprise telle quelle |
-| 3 | | | | | |
+| 3 | 14:50| E2 |ChatGPT | comment utiliser la fonction date dans une requete SQLite | adaptee|
 
 ### Exemple de réponse de l'IA corrigée ou rejetée
 
@@ -442,10 +462,11 @@ Décrire un cas où la réponse proposée était fausse ou inadaptée, et la cor
 ### Apprentissages principaux (3 lignes maximum par étudiant)
 
 - Étudiant 1 :
-- Étudiant 2 :
+- Étudiant 2 : maitrise mvc
 
 ### Déclaration
 
 Nous déclarons que chaque membre du binôme peut expliquer l'ensemble du code et des requêtes rendus.
 
 Signatures (noms) : 
+
