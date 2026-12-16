@@ -15,8 +15,9 @@ Flight::route('POST /pannes', [$panneController, 'store']);
 
 Flight::route('GET /form', [InterventionController::class, 'form']);
 Flight::route('GET /intervention', [InterventionController::class, 'getAllIntervention']);
-Flight::route('POST /intervention/ajouter', [$panneController, 'insertIntervention']);
-Flight::route('GET /intervention', [InterventionController::class, 'getAllIntervention']);
+
+$interventionController = new InterventionController();
+Flight::route('POST /intervention/ajouter', [$interventionController, 'insertIntervention']);
 
 Flight::route('GET /salaires', [$salaireController, 'index']);
 Flight::route('POST /salaires/modifier', [$salaireController, 'modifier']);
