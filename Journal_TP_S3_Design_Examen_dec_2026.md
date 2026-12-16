@@ -284,12 +284,21 @@ Dates testées (au moins une date avec panne, une date sans panne, une date en l
 
 | Date testée | Tracteurs attendus | Tracteurs obtenus | Conforme |
 |---|---|---|---|
-| | | | |
-| | | | |
+|2026-12-10| Tracteur T2 - Tracteur T3 |Tracteur T2 - Tracteur T3 | oui|
+|2026-12-17|Tracteur T1 - Tracteur T2 - Tracteur T3| Tracteur T1 - Tracteur T2 - Tracteur T3| oui |
 | | | | |
 
 ```sql
-
+$sql = "SELECT *
+                FROM tracteur t
+                WHERE NOT EXISTS (
+                    SELECT 1
+                    FROM panne p
+                    WHERE p.id_tracteur = t.id_tracteur
+                    AND date(?) BETWEEN date(p.date_debut)
+                    AND date(p.date_fin)
+                )
+                ORDER BY t.nom_tracteur";
 ```
 
 ---
