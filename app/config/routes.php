@@ -1,12 +1,14 @@
 <?php
 use App\Controllers\PanneController;
 use App\Controllers\InterventionController;
+use App\Controllers\SalaireController;
 
 Flight::route('GET /', function() {
     Flight::redirect('/intervention');
 });
 
 $panneController = new PanneController();
+$salaireController = new SalaireController();
 
 Flight::route('GET /pannes', [$panneController, 'index']);
 Flight::route('POST /pannes', [$panneController, 'store']);
@@ -14,3 +16,7 @@ Flight::route('POST /pannes', [$panneController, 'store']);
 Flight::route('GET /form', [InterventionController::class, 'form']);
 Flight::route('GET /intervention', [InterventionController::class, 'getAllIntervention']);
 Flight::route('POST /intervention/ajouter', [$panneController, 'insertIntervention']);
+Flight::route('GET /intervention', [InterventionController::class, 'getAllIntervention']);
+
+Flight::route('GET /salaires', [$salaireController, 'index']);
+Flight::route('POST /salaires/modifier', [$salaireController, 'modifier']);
