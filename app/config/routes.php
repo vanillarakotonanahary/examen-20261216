@@ -21,3 +21,6 @@ Flight::route('POST /intervention/ajouter', [$interventionController, 'insertInt
 
 Flight::route('GET /salaires', [$salaireController, 'index']);
 Flight::route('POST /salaires/modifier', [$salaireController, 'modifier']);
+
+Flight::route('GET /benefices', [$interventionController, 'afficherBenefices']);
+Flight::route('GET /benefices/jour', [$interventionController, 'afficherBeneficesParJour']);

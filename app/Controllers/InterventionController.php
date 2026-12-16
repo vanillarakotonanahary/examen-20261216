@@ -61,4 +61,26 @@ class InterventionController
 
         \Flight::redirect('/intervention');
     }
+
+    public function afficherBenefices()
+    {
+        $model = new Intervention(Flight::db());
+
+        $benefices = $model->beneficeParTracteur();
+
+        Flight::render('beneficeTracteur', [
+            'benefices' => $benefices
+        ]);
+    }
+
+    public function afficherBeneficesParJour()
+    {
+        $model = new Intervention(Flight::db());
+
+        $benefices = $model->beneficeParJour();
+
+        Flight::render('beneficeJour', [
+            'benefices' => $benefices
+        ]);
+    }
 }

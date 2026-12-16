@@ -60,4 +60,24 @@ class Intervention
             $gasoil
         ]);
     }
+
+    public function beneficeParTracteur(): array
+    {
+        $sql = "SELECT t.nom_tracteur, SUM(i.recette) AS recette_totale, SUM(i.gasoil) AS gasoil_total, SUM(i.recette) - SUM(i.gasoil) AS benefice
+            FROM intervention i
+            JOIN tracteur t ON i.id_tracteur = t.id_tracteur
+            GROUP BY t.id_tracteur, t.nom_tracteur";
+
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function beneficeParJour(): array
+    {
+        $sql = "SELECT DATE(date_heure_debut) AS jour, SUM(recette) AS recette_totale, SUM(gasoil) AS gasoil_total, SUM(recette) - SUM(gasoil) AS benefice
+            FROM intervention
+            GROUP BY DATE(date_heure_debut)
+            ORDER BY jour";
+
+        return $this->db->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
