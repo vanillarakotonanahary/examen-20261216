@@ -16,3 +16,4 @@ require __DIR__ . '/../app/config/routes.php';
 Flight::set('flight.debug', true);
 Flight::set('flight.log_errors', true);
 Flight::start();
+

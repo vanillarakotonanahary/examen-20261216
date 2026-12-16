@@ -4,6 +4,16 @@ namespace App\Models;
 
 class Panne
 {
+    // Récupérer tous les tracteurs
+    public static function findAllTracteurs()
+    {
+        $db = \Flight::db();
+
+        $sql = "SELECT * FROM tracteur ORDER BY nom_tracteur";
+
+        return $db->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
     // Enregistrer une panne
     public static function insert($id_tracteur, $date_debut, $date_fin, $description)
     {
@@ -13,23 +23,14 @@ class Panne
                 (id_tracteur, date_debut, date_fin, description)
                 VALUES (?, ?, ?, ?)";
 
-        $st = $db->prepare($sql);
-        $st->execute([
+        $stmt = $db->prepare($sql);
+
+        $stmt->execute([
             $id_tracteur,
             $date_debut,
             $date_fin,
             $description
         ]);
-    }
-
-    // Récupérer tous les tracteurs
-    public static function findAllTracteurs()
-    {
-        $db = \Flight::db();
-
-        $sql = "SELECT * FROM tracteur ORDER BY nom_tracteur";
-
-        return $db->query($sql)->fetchAll(\PDO::FETCH_ASSOC);
     }
 
     // Rechercher les tracteurs disponibles à une date
@@ -48,9 +49,9 @@ class Panne
                 )
                 ORDER BY t.nom_tracteur";
 
-        $st = $db->prepare($sql);
-        $st->execute([$date]);
+        $stmt = $db->prepare($sql);
+        $stmt->execute([$date]);
 
-        return $st->fetchAll(\PDO::FETCH_ASSOC);
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
     }
 }
