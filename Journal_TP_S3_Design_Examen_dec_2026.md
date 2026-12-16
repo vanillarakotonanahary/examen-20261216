@@ -34,7 +34,7 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 | 1. Conception et base de données |E2 | 9:00 |9:30 | oui|
 | 2. Requêtes SQL : activité et bénéfices | E1| 9:35 | | |
 | 3. Pannes et disponibilité | E2 | 9:35 | 10:30 | oui |
-| 4. Salaire et pourcentages modifiables | | | | |
+| 4. Salaire et pourcentages modifiables |E2 | 11:00 | 11:58 |oui |
 | 5. Application web (3 pages) | | | | |
 | Bonus : interventions les plus rentables | | | | |
 | Bonus : taux de pannes mensuel | | | | |
@@ -310,22 +310,44 @@ $sql = "SELECT *
 Règle appliquée : 20 % si recette journalière ≥ recette minimum, 6 % sinon.
 
 ```sql
-
+CASE
+    WHEN recette_journaliere >= recette_minimum
+    THEN 0.20
+    ELSE 0.06
+END AS taux_applique
 ```
 
 Résultat obtenu :
 
 ```text
-
+Jean	15/12/2026	T1	150 000 Ar	20 %	30 000 Ar
+Paul	15/12/2026	T2	140 000 Ar	20 %	28 000 Ar
+Marie	15/12/2026	T3	95 000 Ar	  20 %	19 000 Ar
+Jean	16/12/2026	T3	110 000 Ar	20 %	22 000 Ar
+Paul	16/12/2026	T1	150 000 Ar	20 %	30 000 Ar
+Marie	16/12/2026	T2	135 000 Ar	20 %	27 000 Ar
+Jean	17/12/2026	T2	100 000 Ar	6 %	  6 000 Ar
+Marie	17/12/2026	T1	120 000 Ar	20 %	24 000 Ar
 ```
 
 ### Modification des pourcentages
 
-Méthode choisie pour conserver les anciens salaires corrects (historique, date d'effet, autre) :
+Méthode choisie pour conserver les anciens salaires corrects (historique, date d'effet, autre) : 
+On doit conserver l'historique des pourcentages dans une table parametre_salaire, avec une date d'effet.
+Lorsqu'un nouveau pourcentage est défini, une nouvelle ligne est ajoutée sans supprimer les anciennes.
+
+Chaque salaire enregistré conserve également le taux appliqué et son montant. Ainsi, les modifications futures ne changent pas les anciens salaires.
 
 Schéma de la table des pourcentages :
 
 ```sql
+CREATE TABLE parametre_salaire (
+    id_parametre INTEGER PRIMARY KEY AUTOINCREMENT,
+    taux_bas REAL NOT NULL,
+    taux_haut REAL NOT NULL,
+    date_effet DATE NOT NULL
+);
+
 
 ```
 
@@ -333,8 +355,10 @@ Test réalisé (avant et après modification) :
 
 | Chauffeur | Jour | Salaire avant modification | Salaire après modification | Identique pour les anciens jours |
 |---|---|---|---|---|
-| | | | | |
-| | | | | |
+|Jean|15/12/2026 | 30 000 Ar| 30 000 Ar| oui |
+|Paul |15/12/2026 |28 000 Ar | 28 000 Ar | oui|
+|Marie |15/12/2026 |19 000 Ar |19 000 Ar | oui|
+
 
 ---
 
