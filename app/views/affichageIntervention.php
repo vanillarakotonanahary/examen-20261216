@@ -26,14 +26,12 @@
 
     <h2>Trier par date</h2>
     <form method="GET" action="/intervention">
-    <label>Choisir une date :</label>
+        <p>Choisir une date :</p>
 
-    <input type="date" name="date"
-           value="<?= htmlspecialchars($date ?? '') ?>"
-           required>
+        <input type="date" name="date"value="<?= htmlspecialchars($date ?? '') ?>" required>
 
-    <button type="submit">Trier</button>
-</form>
+        <button type="submit">Trier</button>
+    </form>
 
     <h2>Les interventions</h2>
     <table border="1">
@@ -56,6 +54,9 @@
         <?php endforeach; ?>
     </table>
 
+    <form action="/form" method='GET'>
+        <input type="submit" value="Ajouter">
+    </form>
 
 </body>
 </html>

@@ -9,19 +9,55 @@ class Intervention
     public function __construct(private PDO $db) {}
 
     public function findByDate(string $date): array
-{
-    $sql = "SELECT t.nom_tracteur, c.nom_chauffeur, SUM(p.surface_hectares) AS total_hectares, SUM(i.recette) AS recette_totale, SUM(i.gasoil) AS gasoil_total FROM intervention i
+    {
+        $sql = "SELECT t.nom_tracteur, c.nom_chauffeur, SUM(p.surface_hectares) AS total_hectares, SUM(i.recette) AS recette_totale, SUM(i.gasoil) AS gasoil_total FROM intervention i
+                JOIN tracteur t ON i.id_tracteur = t.id_tracteur
+                JOIN chauffeur c ON i.id_chauffeur = c.id_chauffeur
+                JOIN parcelle p ON i.id_parcelle = p.id_parcelle
+
+                WHERE DATE(i.date_heure_debut) = :date
+
+                GROUP BY t.id_tracteur, c.id_chauffeur";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute(['date' => $date]);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function findAll(): array
+    {
+        return $this->db->query("
+            SELECT
+                t.nom_tracteur,
+                c.nom_chauffeur,
+                SUM(p.surface_hectares) AS total_hectares,
+                SUM(i.recette) AS recette_totale,
+                SUM(i.gasoil) AS gasoil_total
+            FROM intervention i
             JOIN tracteur t ON i.id_tracteur = t.id_tracteur
             JOIN chauffeur c ON i.id_chauffeur = c.id_chauffeur
             JOIN parcelle p ON i.id_parcelle = p.id_parcelle
+            GROUP BY t.id_tracteur, c.id_chauffeur
+        ")->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-            WHERE DATE(i.date_heure_debut) = :date
+    public static function insert($id_tracteur, $id_chauffeur, $id_parcelle, $date_heure_debut, $date_heure_fin, $recette, $gasoil)
+    {
+        $db = \Flight::db();
 
-            GROUP BY t.id_tracteur, c.id_chauffeur";
+        $sql = "INSERT INTO intervention (id_tracteur, id_chauffeur, id_parcelle, date_heure_debut, date_heure_fin, recette, gasoil) VALUES (?, ?, ?, ?, ?, ?, ?)";
 
-    $stmt = $this->db->prepare($sql);
-    $stmt->execute(['date' => $date]);
+        $stmt = $db->prepare($sql);
 
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
-}
+        $stmt->execute([
+            $id_tracteur,
+            $id_chauffeur,
+            $id_parcelle,
+            $date_heure_debut,
+            $date_heure_fin,
+            $recette,
+            $gasoil
+        ]);
+    }
 }
