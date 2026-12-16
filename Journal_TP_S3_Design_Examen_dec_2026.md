@@ -21,7 +21,7 @@
 | Nom et prénom | Numéro d'étudiant | Adresse e-mail | Compte Git |
 |---|---|---|---|
 | ANDRIANKIRIJA Zo Noariantsoa | ETU004705| zonoariantsoa@gmail.com  | ETU004705 |
-| RAKOTONANAHARY Herinirina Vanilla | ETU004655 | vanillarakotonanahary@gmail.com | ETU004655 |
+| RAKOTONANAHARY Herinirina Vanilla | ETU004655 | vanillarakotonanahary@gmail.com | vanillarakotonanahary |
 
 ---
 
@@ -31,7 +31,7 @@ Indiquer pour chaque étape le responsable principal, l'heure de début et l'heu
 
 | Étape | Responsable (E1, E2 ou les deux) | Début | Fin | Terminée (oui, non, partielle) |
 |---|---|---|---|---|
-| 1. Conception et base de données | | | | |
+| 1. Conception et base de données |E1 | 9:00 | | |
 | 2. Requêtes SQL : activité et bénéfices | | | | |
 | 3. Pannes et disponibilité | | | | |
 | 4. Salaire et pourcentages modifiables | | | | |
